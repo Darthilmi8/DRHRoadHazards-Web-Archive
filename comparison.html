@@ -8,15 +8,78 @@
     <h3><a href="DRHRoadHazards_Web.html" style="color: white;">Back to index</a></h3>
     <link rel="stylesheet" href="style.css">
     <style>
+.selector-heading {
+    margin: 18px 0 8px;
+}
+
+.selector-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.selector-controls button {
+    color: white;
+    background: #222;
+    border: 1px solid #888;
+    padding: 6px 12px;
+    cursor: pointer;
+}
+
+.selector-controls button:hover {
+    background: #444;
+}
+
 .video-selector {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
-    gap: 5px;
+    align-items: stretch;
+    gap: 0;
+    max-width: 650px;
+    border: 1px solid #555;
+    background: #111;
+    padding: 5px 12px;
+    margin-bottom: 20px;
 }
 
 .video-selector label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
     cursor: pointer;
+    padding: 7px 4px;
+    border-bottom: 1px solid #333;
+    line-height: 1.35;
+}
+
+.video-selector label:last-child {
+    border-bottom: none;
+}
+
+.video-selector label:hover {
+    background: #202020;
+}
+
+.video-selector input[type="checkbox"] {
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+    accent-color: #ddd;
+    margin: 0;
+}
+
+.video-selector .video-color {
+    display: inline-block;
+    flex: 0 0 12px;
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+}
+
+.video-selector .video-name {
+    overflow-wrap: anywhere;
 }
         body {
             background-color: black;
@@ -70,7 +133,12 @@
         <p id="comparisonStatus">
             Initializing comparison...
         </p>
-<div id="videoSelector" class="video-selector"></div>
+<h2 class="selector-heading">Select videos</h2>
+        <div class="selector-controls">
+            <button type="button" id="selectAllVideos">Select all</button>
+            <button type="button" id="deselectAllVideos">Deselect all</button>
+        </div>
+        <div id="videoSelector" class="video-selector"></div>
         <div class="chart-container">
             <canvas id="comparisonChart"></canvas>
         </div>
@@ -167,7 +235,7 @@
     </script>
 
     <!-- Comparison JavaScript -->
-    <script src="comparison.js"></script>
+    <script src="comparison_list.js"></script>
 
 </body>
 </html>
