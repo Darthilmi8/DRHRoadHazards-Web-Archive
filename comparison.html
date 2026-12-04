@@ -1,106 +1,173 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Video View Count Comparison</title>
-
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DRHRoadHazards - View Count Comparison</title>
+    <h3><a href="DRHRoadHazards_Web.html" style="color: white;">Back to index</a></h3>
+    <link rel="stylesheet" href="style.css">
     <style>
+.video-selector {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+}
+
+.video-selector label {
+    cursor: pointer;
+}
         body {
-            background: #260038;
+            background-color: black;
             color: white;
-            font-family: Arial, sans-serif;
         }
 
-        .graph-container {
-            width: 95%;
-            max-width: 1100px;
-            height: 500px;
+        .comparison-container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .chart-container {
             position: relative;
+            height: 500px;
+            width: 100%;
         }
 
-        table {
+        .table-container {
+            overflow-x: auto;
+            margin-top: 30px;
+        }
+
+        #comparisonTable {
+            width: 100%;
+            border-collapse: collapse;
             color: white;
-            border: 1px solid white;
-            border-collapse: separate;
         }
 
-        th, td {
-            border: 1px solid white;
-            padding: 5px;
+        #comparisonTable th,
+        #comparisonTable td {
+            padding: 10px;
+            border-bottom: 1px solid #444;
+            text-align: left;
         }
 
-        a {
-            color: white;
+        #comparisonTable th {
+            background: #222;
+        }
+
+        #comparisonStatus {
+            color: #aaa;
+            font-size: 90%;
         }
     </style>
 </head>
-
 <body>
+    <div class="comparison-container">
+        <h1 id="comparisonTitle"></h1>
 
-<h2 id="comparisonTitle">Video View Count Comparison</h2>
+        <p id="comparisonStatus">
+            Initializing comparison...
+        </p>
+<div id="videoSelector" class="video-selector"></div>
+        <div class="chart-container">
+            <canvas id="comparisonChart"></canvas>
+        </div>
+        <h2>Video Statistics</h2>
 
-<p id="comparisonStatus">Loading video histories...</p>
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Video</th>
+                        <th>First Measurement</th>
+                        <th>Last Measurement</th>
+                        <th>Highest Views</th>
+                        <th>Measurements</th>
+                    </tr>
+                </thead>
 
-<div class="graph-container">
-    <canvas id="comparisonChart"></canvas>
-</div>
+                <tbody id="comparisonTable"></tbody>
+            </table>
+        </div>
 
-<h3>Compared Videos</h3>
+    </div>
 
-<table>
-    <thead>
-        <tr>
-            <th>Video</th>
-            <th>First recorded crawl (UTC)</th>
-            <th>Latest recorded crawl (UTC)</th>
-            <th>Highest recorded views</th>
-            <th>Measurements</th>
-        </tr>
-    </thead>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 
-    <tbody id="comparisonTable"></tbody>
-</table>
+    <!-- Luxon -->
+    <script src="https://cdn.jsdelivr.net/npm/luxon@3.5.0/build/global/luxon.min.js"></script>
 
+    <!-- Chart.js Luxon Adapter -->
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-luxon@1.3.1/dist/chartjs-adapter-luxon.umd.min.js"></script>
 
-<!-- Libraries -->
+    <!-- Comparison Configuration -->
+    <script>
+        const comparisonSettings = {
 
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/luxon@3"></script>
-<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-luxon@1"></script>
+            title: "DRHRoadHazards - View Count Comparison",
 
+            videos: [
 
-<!-- COMPARISON SETTINGS -->
+                {
+                    name: "Delinquent Road Hazards",
+                    file: "9XVFYMpWwn4.html"
+                },
 
-<script>
+                {
+                    name: "Delinquent Road Hazards: DRH Tribute",
+                    file: "w6ID2eMcrXk.html"
+                },
 
-const comparisonSettings = {
+                {
+                    name: "Cars - Soundtracks: Lightning Stikes Back",
+                    file: "Gz7eCkyfi7U.html"
+                },
 
-    title: "DRHRoadHazards Video Comparison",
+                {
+                    name: "Cars - Soundtracks: High Speed Heist",
+                    file: "FuC-i0zwkkA.html"
+                },
 
-    videos: [
+                {
+                    name: "Delinquent Road Hazards - Rush Hour",
+                    file: "tjZvvveKfR4.html"
+                },
 
-        {
-            name: "First Video",
-            file: "9XVFYMpWwn4.html"
-        },
+                {
+                    name: "Delinquent Road Hazards - Fight Back",
+                    file: "tfGhZ7dZYlQ.html"
+                },
 
+                {
+                    name: "Delinquent Road Hazards - Da Unbeatables",
+                    file: "3o4mGIn5pL0.html"
+                },
 
-        {
-            name: "DRH Tribute",
-            file: "w6ID2eMcrXk.html"
-        }
+                {
+                    name: "Delinquent Road Hazards - Neva Eva",
+                    file: "EBuv7s1aMR0.html"
+                },
 
-    ]
+                {
+                    name: "Delinquent Road Hazards - Bass is Kicking",
+                    file: "OjjDA1c29qE.html"
+                },
 
-};
+                {
+                    name: "Delinquent Road Hazards - Im Back",
+                    file: "vndiYED5wGE.html"
+                }
 
-</script>
+            ]
 
+        };
+    </script>
 
-<!-- Main comparison script -->
-
-<script src="comparison.js"></script>
+    <!-- Comparison JavaScript -->
+    <script src="comparison.js"></script>
 
 </body>
 </html>

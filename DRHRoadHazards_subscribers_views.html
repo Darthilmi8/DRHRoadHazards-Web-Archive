@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DRHRoadHazards - Subscribers and Views</title>
+
+<!-- Chart.js and its Luxon time adapter -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/luxon@3/build/global/luxon.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-luxon@1"></script>
+
+<style>
+    body {
+        background-color: black;
+        color: white;
+        font-family: Arial, sans-serif;
+        margin: 20px;
+    }
+
+    h1, h2 {
+        color: white;
+    }
+
+    a {
+        color: white;
+    }
+
+    .graph-container {
+        background: #210021;
+        border: 1px solid white;
+        padding: 14px;
+        max-width: 1200px;
+    }
+
+    .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+        margin: 12px 0 18px;
+        font-weight: bold;
+    }
+
+    .controls label {
+        cursor: pointer;
+    }
+
+    .controls input {
+        vertical-align: middle;
+        margin-right: 6px;
+    }
+
+    .chart-wrap {
+        position: relative;
+        height: 520px;
+        width: 100%;
+    }
+
+    .note {
+        color: #ddd;
+        font-size: 90%;
+    }
+
+    @media (max-width: 650px) {
+        body { margin: 10px; }
+        .chart-wrap { height: 420px; }
+    }
+</style>
+</head>
+
+<body>
+<h1><i>DRHRoadHazards</i></h1>
+<h2>Subscriber and View Count History</h2>
+
+<p>
+    Historical subscriber and total view counts recorded between 2013 and 2018.
+    All timestamps are displayed in UTC.
+</p>
+
+<div class="graph-container">
+    <div class="controls">
+        <label>
+            <input type="checkbox" id="showSubscribers" checked>
+            Subscribers
+        </label>
+
+        <label>
+            <input type="checkbox" id="showViews" checked>
+            Total views
+        </label>
+    </div>
+
+    <div class="chart-wrap">
+        <canvas id="historyChart"></canvas>
+    </div>
+</div>
+
+<p class="note">
+    Missing view-count records are left blank. The graph does not estimate
+    values between recorded dates.
+</p>
+
+<p><a href="DRHRoadHazards_Web.html">Back to archive index</a></p>
+
+<script>
+// ADD NEW ENTRIES HERE.
+// Format: { date: "YYYY-MM-DD HH:mm:ss", subscribers: number, views: number }
+// Use null when a value was not recorded.
+// Keep timestamps in UTC. Add new entries in chronological order.
+
+const historyData = [
+    { date: "2013-02-04 04:28:25", subscribers: 1463, views: null },
+    { date: "2013-05-11 20:06:03", subscribers: 2727, views: null },
+    { date: "2013-06-05 03:35:16", subscribers: 3445, views: null },
+    { date: "2013-07-04 14:45:31", subscribers: 3866, views: 22938577 },
+    { date: "2013-08-03 20:18:07", subscribers: 4418, views: null },
+    { date: "2013-09-06 19:37:25", subscribers: 4882, views: null },
+    { date: "2014-07-10 21:33:07", subscribers: 8263, views: null },
+    { date: "2014-10-14 19:27:33", subscribers: 10350, views: null },
+    { date: "2015-03-24 04:57:18", subscribers: 14533, views: null },
+    { date: "2015-07-20 08:01:48", subscribers: 17810, views: null },
+    { date: "2016-09-21 23:12:51", subscribers: 29097, views: 60245200 },
+    { date: "2016-10-04 08:16:36", subscribers: 29534, views: 60687883 },
+    { date: "2016-11-01 08:14:52", subscribers: 30554, views: 61743515 },
+    { date: "2016-12-01 08:09:47", subscribers: 32239, views: 63408851 },
+    { date: "2017-01-01 08:24:24", subscribers: 34380, views: 65486708 },
+    { date: "2017-02-01 08:13:24", subscribers: 35964, views: 67006463 },
+    { date: "2017-03-01 09:00:47", subscribers: 37083, views: 68179725 },
+    { date: "2017-04-01 10:42:59", subscribers: 38380, views: 69382699 },
+    { date: "2017-05-01 21:15:54", subscribers: 39555, views: 70546733 },
+    { date: "2017-06-01 09:06:32", subscribers: 40186, views: 71280404 },
+    { date: "2017-07-01 11:07:27", subscribers: 40897, views: 71957273 },
+    { date: "2017-08-01 22:34:37", subscribers: 41567, views: 72647296 },
+    { date: "2017-09-01 23:37:03", subscribers: 42233, views: 73237527 },
+    { date: "2017-10-01 09:13:01", subscribers: 42799, views: 73755999 },
+    { date: "2017-11-01 23:19:24", subscribers: 43523, views: 74419870 },
+    { date: "2017-12-01 20:19:35", subscribers: 44177, views: 75004272 },
+    { date: "2018-01-01 23:18:59", subscribers: 45267, views: 75708640 },
+    { date: "2018-02-01 09:41:00", subscribers: 46087, views: 76207066 },
+    { date: "2018-02-28 10:11:47", subscribers: 46614, views: 76589208 },
+    { date: "2018-03-29 11:30:55", subscribers: 47132, views: 76926677 }
+];
+
+// Convert the UTC date strings into timestamps understood by the time axis.
+function toPoints(key) {
+    return historyData.map(entry => ({
+        x: luxon.DateTime.fromSQL(entry.date, { zone: "utc" }).toMillis(),
+        y: entry[key]
+    }));
+}
+
+const chart = new Chart(document.getElementById("historyChart"), {
+    type: "line",
+    data: {
+        datasets: [
+            {
+                label: "Subscribers",
+                data: toPoints("subscribers"),
+                yAxisID: "subscribersAxis",
+                borderColor: "#42a5f5",
+                backgroundColor: "#42a5f5",
+                pointRadius: 3,
+                pointHoverRadius: 6,
+                borderWidth: 2,
+                tension: 0.15,
+                spanGaps: false
+            },
+            {
+                label: "Total views",
+                data: toPoints("views"),
+                yAxisID: "viewsAxis",
+                borderColor: "#ffb74d",
+                backgroundColor: "#ffb74d",
+                pointRadius: 4,
+                pointHoverRadius: 7,
+                borderWidth: 2,
+                tension: 0.15,
+                spanGaps: false
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: {
+            mode: "nearest",
+            intersect: false
+        },
+        plugins: {
+            legend: {
+                display: false
+            },
+            tooltip: {
+                callbacks: {
+                    title: function(items) {
+                        if (!items.length) return "";
+                        return luxon.DateTime
+                            .fromMillis(items[0].parsed.x, { zone: "utc" })
+                            .toFormat("yyyy-MM-dd HH:mm:ss 'UTC'");
+                    },
+                    label: function(context) {
+                        const value = context.parsed.y;
+                        return context.dataset.label + ": " +
+                            (value === null ? "No recorded value" :
+                            new Intl.NumberFormat("en-US").format(value));
+                    }
+                }
+            }
+        },
+        scales: {
+            x: {
+                type: "time",
+                time: {
+                    tooltipFormat: "yyyy-MM-dd HH:mm:ss"
+                },
+                title: {
+                    display: true,
+                    text: "Date and time (UTC)",
+                    color: "white"
+                },
+                ticks: { color: "white" },
+                grid: { color: "rgba(255,255,255,0.12)" }
+            },
+            subscribersAxis: {
+                type: "linear",
+                position: "left",
+                title: {
+                    display: true,
+                    text: "Subscribers",
+                    color: "#42a5f5"
+                },
+                ticks: {
+                    color: "#42a5f5",
+                    callback: value => new Intl.NumberFormat("en-US").format(value)
+                },
+                grid: { color: "rgba(255,255,255,0.12)" }
+            },
+            viewsAxis: {
+                type: "linear",
+                position: "right",
+                title: {
+                    display: true,
+                    text: "Total views",
+                    color: "#ffb74d"
+                },
+                ticks: {
+                    color: "#ffb74d",
+                    callback: value => new Intl.NumberFormat("en-US").format(value)
+                },
+                grid: {
+                    drawOnChartArea: false
+                }
+            }
+        }
+    }
+});
+
+// The checkboxes independently show or hide each dataset and its axis.
+document.getElementById("showSubscribers").addEventListener("change", function() {
+    chart.setDatasetVisibility(0, this.checked);
+    chart.options.scales.subscribersAxis.display = this.checked;
+    chart.update();
+});
+
+document.getElementById("showViews").addEventListener("change", function() {
+    chart.setDatasetVisibility(1, this.checked);
+    chart.options.scales.viewsAxis.display = this.checked;
+    chart.update();
+});
+</script>
+
+</body>
+</html>

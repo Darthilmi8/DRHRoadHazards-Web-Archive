@@ -19,7 +19,54 @@ table, th, td {
 <h2><i>Delinquent Road Hazards: DRH Tribute</i></h2>
 <h3>w6ID2eMcrXk</h3>
 <h3><a href="DRHRoadHazards_Web.html" style="color: white;">Back to index</a></h3>
-<img src="Delinquent Road Hazards; DRH Tribute-w6ID2eMcrXk.jpg" width="560" height="420" alt="Thumbnail" class="outlined">
+<div style="margin-bottom:8px;">
+  <button id="showVideo" type="button" aria-pressed="true" style="color:white; background:#333; border:1px solid white; padding:5px 12px; cursor:pointer;">Video</button>
+  <button id="showThumbnail" type="button" aria-pressed="false" style="color:white; background:black; border:1px solid white; padding:5px 12px; cursor:pointer;">Thumbnail</button>
+</div>
+<img id="videoThumbnail" src="Delinquent Road Hazards; DRH Tribute-w6ID2eMcrXk.jpg" width="560" height="420" alt="Thumbnail" class="outlined" style="display:none;">
+<br>
+  <video
+    id="archiveVideo"
+    width="640"
+    height="360"
+    controls
+    preload="metadata"
+    style="background:#000;"
+  >
+    <source
+      src="https://archive.org/download/drhroadhazards/Videos/Delinquent%20Road%20Hazards%3B%20DRH%20Tribute-w6ID2eMcrXk.mp4"
+      type="video/mp4">
+  </video>
+<script>
+  (function () {
+    var video = document.getElementById("archiveVideo");
+    var thumbnail = document.getElementById("videoThumbnail");
+    var videoButton = document.getElementById("showVideo");
+    var thumbnailButton = document.getElementById("showThumbnail");
+
+    function showVideo() {
+      video.style.display = "block";
+      thumbnail.style.display = "none";
+      videoButton.setAttribute("aria-pressed", "true");
+      thumbnailButton.setAttribute("aria-pressed", "false");
+      videoButton.style.background = "#333";
+      thumbnailButton.style.background = "black";
+    }
+
+    function showThumbnail() {
+      video.style.display = "none";
+      thumbnail.style.display = "inline";
+      thumbnailButton.setAttribute("aria-pressed", "true");
+      videoButton.setAttribute("aria-pressed", "false");
+      thumbnailButton.style.background = "#333";
+      videoButton.style.background = "black";
+      video.pause();
+    }
+
+    videoButton.addEventListener("click", showVideo);
+    thumbnailButton.addEventListener("click", showThumbnail);
+  })();
+</script>
 <p>Title: <i>Delinquent Road Hazards: DRH Tribute</i></p>
 <p>ID: w6ID2eMcrXk</p>
 <p>Upload date: Wed Feb 18 2009 15:42:08 GMT</p>
@@ -29,8 +76,13 @@ table, th, td {
 <p><i>Delinquent Road Hazards tribute vid</i></p>
 <p><i>Song: Go Faster - Raptile</i></p>
 <p><i>drh</i></p>
+<br>
+<p>Snapshots:</p>
+<a href="youtube_w6ID2eMcrXk_CC-MAIN-2012_20120311132310.html" style="color: white;">Watch page, 11 March 2012, Common Crawl (CC-MAIN-2012)</a>
+<br>
+<a href="youtube_all_comments_v_w6ID2eMcrXk_CC-MAIN-2012_20120223232517.html" style="color: white;">Comments page, 23 March 2012, Common Crawl (CC-MAIN-2012)</a>
 <h2>Reception</h2>
-<p>Video reception, based on the <i>YouTube Crawl Survey Dataset 2009-2010</i>, crawl time range: 1 Aug 2009 - 15 Nov 2010</p>
+<p>Video reception, based on the <i>YouTube Crawl Survey Dataset 2009-2010</i>, DRH Tribute was crawled on 28 April 2010.</p>
 <table style="color:white;">
  <tr style="color:white;">
   <th>Rating</th>
@@ -129,11 +181,6 @@ table, th, td {
   <td>2014-06-12 20:36:02</td>
   <td>366,576</td>
   <td><a href="https://web.archive.org/web/20140612203602/http://www.youtube.com/watch?v=WcNozuMTkDY&app=desktop" style="color: white;"><i>Hazards</i> on YouTube, 12 June 2014</a></td>
- </tr>
- <tr>
-  <td>2014-08-24 08:05:01</td>
-  <td>385,317</td>
-  <td><a href="http://www.youtube.com/watch?v=-hgMXPfBW7Q&gl=US&hl=en" style="color: white;"><i>Capral Aluminium - Involving workers to develop solutions for hazardous manual tasks</i> on YouTube, 24 August 2014</a></td>
  </tr>
  <tr>
   <td>2017-06-26 19:23:38</td>
