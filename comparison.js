@@ -3,13 +3,14 @@
    DRHRoadHazards Archival Project
    MULTI-VIDEO VIEW COUNT COMPARISON
 
-   Reads viewHistory tables from other HTML pages.
-
-   Requires:
-   - Chart.js
-   - Luxon
-   - Chart.js Luxon adapter
-   - comparisonSettings in comparison.html
+   Features:
+   - Multiple video histories
+   - Vertical video selection list
+   - Individual video checkboxes
+   - Select all / Deselect all
+   - Automatic axis adjustment
+   - UTC timestamps
+   - Individual loading error reporting
    ===================================================== */
 
 
@@ -17,30 +18,34 @@
 // 1. ELEMENTS
 // =====================================================
 
-const chartCanvas =
-    document.getElementById("comparisonChart");
-
-const statusElement =
-    document.getElementById("comparisonStatus");
-
-const comparisonTable =
-    document.getElementById("comparisonTable");
+const chartCanvas = document.getElementById("comparisonChart");
+const statusElement = document.getElementById("comparisonStatus");
+const comparisonTable = document.getElementById("comparisonTable");
+const selectorContainer = document.getElementById("videoSelector");
 
 document.getElementById("comparisonTitle").textContent =
     comparisonSettings.title;
 
+let comparisonChart = null;
+let loadedVideos = [];
+
 
 // =====================================================
-// 2. RANDOM COLOURS
+// 2. VIDEO COLOURS
 // =====================================================
 
-function randomColor() {
-
-    const hue = Math.floor(Math.random() * 360);
-
-    return `hsl(${hue}, 70%, 58%)`;
-
-}
+const videoColors = [
+    "#ff4545",
+    "#42a5f5",
+    "#66bb6a",
+    "#ffca28",
+    "#ab47bc",
+    "#26c6da",
+    "#ff7043",
+    "#ec407a",
+    "#9ccc65",
+    "#7e57c2"
+];
 
 
 // =====================================================
@@ -83,19 +88,17 @@ function formatDate(timestamp) {
 
 
 // =====================================================
-// 4. READ A VIDEO'S HTML PAGE
+// 4. LOAD VIDEO HTML
 // =====================================================
 
-async function loadVideo(video) {
+async function loadVideo(video, index) {
 
     const response = await fetch(video.file);
 
     if (!response.ok) {
-
         throw new Error(
-            `Could not load ${video.file}: HTTP ${response.status}`
+            `HTTP ${response.status}: ${video.file}`
         );
-
     }
 
     const html = await response.text();
@@ -110,13 +113,10 @@ async function loadVideo(video) {
     const table = documentPage.getElementById("viewHistory");
 
     if (!table) {
-
         throw new Error(
             `No viewHistory table found in ${video.file}`
         );
-
     }
-
 
     const data = [];
 
@@ -143,48 +143,31 @@ async function loadVideo(video) {
         ) {
 
             data.push({
-
                 x: timestamp,
-
                 y: views,
-
-                source: cells[2].textContent.trim(),
-
-                video: video.name
-
+                source: cells[2].textContent.trim()
             });
 
         }
 
     });
 
-
-    // Sort measurements chronologically.
-
     data.sort((a, b) => a.x - b.x);
 
-
     if (data.length === 0) {
-
         throw new Error(
-            `No valid measurements found in ${video.file}`
+            `No valid measurements in ${video.file}`
         );
-
     }
-
 
     return {
 
         name: video.name,
-
         file: video.file,
-
-        color: randomColor(),
-
+        color: videoColors[index % videoColors.length],
         data: data,
 
         firstDate: data[0].x,
-
         lastDate: data[data.length - 1].x,
 
         highestViews: Math.max(
@@ -197,7 +180,7 @@ async function loadVideo(video) {
 
 
 // =====================================================
-// 5. CREATE COMPARISON TABLE
+// 5. COMPARISON TABLE
 // =====================================================
 
 function updateComparisonTable(videos) {
@@ -211,13 +194,9 @@ function updateComparisonTable(videos) {
         const values = [
 
             video.name,
-
             formatDate(video.firstDate),
-
             formatDate(video.lastDate),
-
             video.highestViews.toLocaleString(),
-
             video.data.length
 
         ];
@@ -232,9 +211,6 @@ function updateComparisonTable(videos) {
 
         });
 
-
-        // Colour indicator.
-
         row.cells[0].style.borderLeft =
             `5px solid ${video.color}`;
 
@@ -246,44 +222,122 @@ function updateComparisonTable(videos) {
 
 
 // =====================================================
-// 6. BUILD GRAPH DATASETS
+// 6. VIDEO SELECTION
 // =====================================================
 
-function createDatasets(videos) {
+function createVideoSelectors(videos) {
 
-    return videos.map(video => ({
+    selectorContainer.innerHTML = "";
 
-        label: video.name,
+    videos.forEach((video, index) => {
 
-        data: video.data,
+        const label = document.createElement("label");
+        label.htmlFor = `video-toggle-${index}`;
 
-        borderColor: video.color,
+        const checkbox = document.createElement("input");
 
-        backgroundColor: video.color,
+        checkbox.type = "checkbox";
+        checkbox.id = `video-toggle-${index}`;
+        checkbox.checked = true;
+        checkbox.dataset.videoIndex = index;
 
-        pointBackgroundColor: video.color,
+        checkbox.addEventListener("change", updateComparison);
 
-        pointBorderColor: video.color,
+        // Video colour indicator
 
-        pointRadius: 4,
+        const color = document.createElement("span");
 
-        pointHoverRadius: 8,
+        color.className = "video-color";
+        color.style.backgroundColor = video.color;
+        color.setAttribute("aria-hidden", "true");
 
-        borderWidth: 2,
+        // Video title
 
-        tension: 0,
+        const name = document.createElement("span");
 
-        fill: false,
+        name.className = "video-name";
+        name.textContent = video.name;
 
-        spanGaps: false
+        label.appendChild(checkbox);
+        label.appendChild(color);
+        label.appendChild(name);
 
-    }));
+        selectorContainer.appendChild(label);
+
+    });
+
+
+    // SELECT ALL
+
+    const selectAllButton =
+        document.getElementById("selectAllVideos");
+
+    if (selectAllButton) {
+
+        selectAllButton.addEventListener("click", () => {
+
+            selectorContainer
+                .querySelectorAll('input[type="checkbox"]')
+                .forEach(checkbox => {
+                    checkbox.checked = true;
+                });
+
+            updateComparison();
+
+        });
+
+    }
+
+
+    // DESELECT ALL
+
+    const deselectAllButton =
+        document.getElementById("deselectAllVideos");
+
+    if (deselectAllButton) {
+
+        deselectAllButton.addEventListener("click", () => {
+
+            selectorContainer
+                .querySelectorAll('input[type="checkbox"]')
+                .forEach(checkbox => {
+                    checkbox.checked = false;
+                });
+
+            updateComparison();
+
+        });
+
+    }
 
 }
 
 
 // =====================================================
-// 7. DETERMINE SHARED AXIS LIMITS
+// 7. GET SELECTED VIDEOS
+// =====================================================
+
+function getSelectedVideos() {
+
+    const selectedIndexes = new Set(
+
+        Array.from(
+            selectorContainer.querySelectorAll(
+                'input[type="checkbox"]:checked'
+            )
+        ).map(checkbox => Number(checkbox.dataset.videoIndex))
+
+    );
+
+    return loadedVideos.filter((video, index) =>
+        selectedIndexes.has(index)
+    );
+
+}
+
+
+// =====================================================
+// 8. CALCULATE AXIS LIMITS
 // =====================================================
 
 function calculateLimits(videos) {
@@ -296,35 +350,22 @@ function calculateLimits(videos) {
         video.data.map(point => point.y)
     );
 
-
     const earliestDate = Math.min(...allDates);
-
     const latestDate = Math.max(...allDates);
 
     const highestViews = Math.max(...allViews);
 
-
-    // Prevent identical X-axis limits.
-
-    const xMin = earliestDate;
-
-    const xMax = latestDate === earliestDate
-        ? latestDate + 86400000
-        : latestDate;
-
-
-    // Add a little space above the highest measurement.
-
-    const yMax = highestViews === 0
-        ? 100
-        : Math.ceil(highestViews * 1.05);
-
-
     return {
 
-        xMin,
-        xMax,
-        yMax
+        xMin: earliestDate,
+
+        xMax: latestDate === earliestDate
+            ? latestDate + 86400000
+            : latestDate,
+
+        yMax: highestViews === 0
+            ? 100
+            : Math.ceil(highestViews * 1.05)
 
     };
 
@@ -332,42 +373,62 @@ function calculateLimits(videos) {
 
 
 // =====================================================
-// 8. CREATE CHART
+// 9. CREATE DATASETS
 // =====================================================
 
-function createChart(videos) {
+function createDatasets(videos) {
 
-    const limits = calculateLimits(videos);
+    return videos.map(video => ({
 
-    const datasets = createDatasets(videos);
+        label: video.name,
+
+        data: video.data,
+
+        borderColor: video.color,
+        backgroundColor: video.color,
+
+        pointBackgroundColor: video.color,
+        pointBorderColor: video.color,
+
+        pointRadius: 4,
+        pointHoverRadius: 8,
+
+        borderWidth: 2,
+
+        tension: 0,
+        fill: false,
+        spanGaps: false
+
+    }));
+
+}
 
 
-    new Chart(chartCanvas, {
+// =====================================================
+// 10. CREATE CHART
+// =====================================================
+
+function createChart() {
+
+    comparisonChart = new Chart(chartCanvas, {
 
         type: "line",
 
         data: {
-
-            datasets: datasets
-
+            datasets: []
         },
 
         options: {
 
             responsive: true,
-
             maintainAspectRatio: false,
 
             parsing: true,
 
             interaction: {
-
                 mode: "nearest",
-
                 intersect: false
-
             },
-
 
             scales: {
 
@@ -375,18 +436,10 @@ function createChart(videos) {
 
                     type: "time",
 
-                    min: limits.xMin,
-
-                    max: limits.xMax,
-
                     adapters: {
-
                         date: {
-
                             zone: "utc"
-
                         }
-
                     },
 
                     time: {
@@ -394,52 +447,35 @@ function createChart(videos) {
                         unit: "month",
 
                         displayFormats: {
-
                             month: "MMM yyyy"
-
                         }
 
                     },
 
                     title: {
-
                         display: true,
-
                         text: "Date (UTC)",
-
                         color: "white"
-
                     },
 
                     ticks: {
-
                         color: "white"
-
                     },
 
                     grid: {
-
                         color: "#555"
-
                     }
 
                 },
-
 
                 y: {
 
                     beginAtZero: true,
 
-                    max: limits.yMax,
-
                     title: {
-
                         display: true,
-
                         text: "Views",
-
                         color: "white"
-
                     },
 
                     ticks: {
@@ -447,23 +483,18 @@ function createChart(videos) {
                         color: "white",
 
                         callback: function(value) {
-
                             return value.toLocaleString();
-
                         }
 
                     },
 
                     grid: {
-
                         color: "#555"
-
                     }
 
                 }
 
             },
-
 
             plugins: {
 
@@ -472,15 +503,11 @@ function createChart(videos) {
                     position: "top",
 
                     labels: {
-
                         color: "white",
-
                         usePointStyle: true
-
                     }
 
                 },
-
 
                 tooltip: {
 
@@ -494,7 +521,6 @@ function createChart(videos) {
 
                         },
 
-
                         label: function(context) {
 
                             return context.dataset.label +
@@ -503,7 +529,6 @@ function createChart(videos) {
                                 " views";
 
                         },
-
 
                         afterLabel: function(context) {
 
@@ -526,7 +551,58 @@ function createChart(videos) {
 
 
 // =====================================================
-// 9. LOAD ALL VIDEOS
+// 11. UPDATE GRAPH
+// =====================================================
+
+function updateComparison() {
+
+    const selectedVideos = getSelectedVideos();
+
+    if (selectedVideos.length === 0) {
+
+        comparisonChart.data.datasets = [];
+
+        comparisonChart.options.scales.x.min = undefined;
+        comparisonChart.options.scales.x.max = undefined;
+        comparisonChart.options.scales.y.max = undefined;
+
+        comparisonChart.update();
+
+        statusElement.textContent =
+            "No videos selected.";
+
+        return;
+
+    }
+
+    const limits = calculateLimits(selectedVideos);
+
+    comparisonChart.data.datasets =
+        createDatasets(selectedVideos);
+
+    // Recalculate the X-axis
+
+    comparisonChart.options.scales.x.min =
+        limits.xMin;
+
+    comparisonChart.options.scales.x.max =
+        limits.xMax;
+
+    // Recalculate the Y-axis
+
+    comparisonChart.options.scales.y.max =
+        limits.yMax;
+
+    comparisonChart.update();
+
+    statusElement.textContent =
+        `${selectedVideos.length} of ${loadedVideos.length} videos selected.`;
+
+}
+
+
+// =====================================================
+// 12. LOAD ALL VIDEOS
 // =====================================================
 
 async function startComparison() {
@@ -538,69 +614,57 @@ async function startComparison() {
 
         const results = await Promise.allSettled(
 
-            comparisonSettings.videos.map(video =>
-                loadVideo(video)
+            comparisonSettings.videos.map((video, index) =>
+                loadVideo(video, index)
             )
 
         );
 
-
-        const videos = [];
-
         const errors = [];
-
 
         results.forEach((result, index) => {
 
             if (result.status === "fulfilled") {
 
-                videos.push(result.value);
+                loadedVideos.push(result.value);
 
             } else {
 
                 errors.push(
-
                     comparisonSettings.videos[index].name +
                     ": " +
                     result.reason.message
-
                 );
 
             }
 
         });
 
-
-        if (videos.length === 0) {
+        if (loadedVideos.length === 0) {
 
             throw new Error(
+                errors.join(" | ") ||
                 "No video histories could be loaded."
             );
 
         }
 
+        // Build page
 
-        // Build comparison.
+        updateComparisonTable(loadedVideos);
 
-        updateComparisonTable(videos);
+        createVideoSelectors(loadedVideos);
 
-        createChart(videos);
+        createChart();
 
-
-        // Status information.
-
-        statusElement.textContent =
-            videos.length +
-            " video(s) loaded successfully.";
-
+        updateComparison();
 
         if (errors.length > 0) {
 
             statusElement.textContent +=
-                " Some videos could not be loaded: " +
-                errors.join(" | ");
+                " | Failed: " + errors.join(" | ");
 
-            console.warn(errors);
+            console.warn("Video loading errors:", errors);
 
         }
 
@@ -619,12 +683,7 @@ async function startComparison() {
 
 
 // =====================================================
-// 10. START
+// 13. START
 // =====================================================
 
 startComparison();
-
-
-// =====================================================
-// END OF COMPARISON.JS
-// =====================================================
