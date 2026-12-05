@@ -19,41 +19,77 @@ table, th, td {
 <h2><i>Delinquent Road Hazards - Rush Hour</i></h2>
 <h3>tjZvvveKfR4</h3>
 <h3><a href="index.html" style="color: white;">Back to index</a></h3>
-<img src="Delinquent Road Hazards - Rush Hour-tjZvvveKfR4.jpg" width="560" height="420" alt="Thumbnail" class="outlined">
+<div style="margin-bottom:8px;">
+  <button id="showVideo" type="button" aria-pressed="true" style="color:white; background:#333; border:1px solid white; padding:5px 12px; cursor:pointer;">Video</button>
+  <button id="showThumbnail" type="button" aria-pressed="false" style="color:white; background:black; border:1px solid white; padding:5px 12px; cursor:pointer;">Thumbnail</button>
+</div>
+<img id="videoThumbnail" src="Delinquent Road Hazards - Rush Hour-tjZvvveKfR4.jpg" width="560" height="420" alt="Thumbnail" class="outlined" style="display:none;">
+<br>
+  <video
+    id="archiveVideo"
+    width="640"
+    height="360"
+    controls
+    preload="metadata"
+    style="background:#000;"
+  >
+    <source
+      src="https://archive.org/download/drhroadhazards/Videos/Delinquent%20Road%20Hazards%20-%20Rush%20Hour-tjZvvveKfR4.mp4"
+      type="video/mp4">
+  </video>
+<script>
+  (function () {
+    var video = document.getElementById("archiveVideo");
+    var thumbnail = document.getElementById("videoThumbnail");
+    var videoButton = document.getElementById("showVideo");
+    var thumbnailButton = document.getElementById("showThumbnail");
+
+    function showVideo() {
+      video.style.display = "block";
+      thumbnail.style.display = "none";
+      videoButton.setAttribute("aria-pressed", "true");
+      thumbnailButton.setAttribute("aria-pressed", "false");
+      videoButton.style.background = "#333";
+      thumbnailButton.style.background = "black";
+    }
+
+    function showThumbnail() {
+      video.style.display = "none";
+      thumbnail.style.display = "inline";
+      thumbnailButton.setAttribute("aria-pressed", "true");
+      videoButton.setAttribute("aria-pressed", "false");
+      thumbnailButton.style.background = "#333";
+      videoButton.style.background = "black";
+      video.pause();
+    }
+
+    videoButton.addEventListener("click", showVideo);
+    thumbnailButton.addEventListener("click", showThumbnail);
+  })();
+</script>
 <p>Title: <i>Delinquent Road Hazards - Rush Hour</i></p>
 <p>ID: tjZvvveKfR4</p>
-<p>Upload date: Tue Jul 14 2009 11:47:01 GMT</p>
+<p>Upload date: Tue Jul 14 2009 11:47:01 GMT (<a href="https://www.timeanddate.com/worldclock/converter.html?iso=20090714T114701" style="color: white;">Convert</a>)</p>
 <p>Length: 4:30 (270)</p>
 <p>Recovery status: fully recovered</p>
 <p>Description:</p>
 <p><i>DRH - RushHour</i></p>
 <h2>Reception</h2>
-<p>Video reception, based on the <i>YouTube Crawl Survey Dataset 2009-2010</i>, crawl time range: 1 Aug 2009 - 15 Nov 2010</p>
-<table style="color:white;">
- <tr style="color:white;">
-  <th>Rating</th>
-  <th>Rates</th>
-  <th>Favorites</th>
- </tr>
- <tr>
-  <td>4.5</td>
-  <td>14</td>
-  <td>23</td>
- </tr>
-</table>
-<p>For the view count of this video upon being crawled by the 2009-2010 dataset, go to the <i>Views</i> section.</p>
-<br>
-<p>Video stats on 23 December 2017. Source: <a href="https://web.archive.org/web/20260522072658/https://export.communitrics.com/vidiq/video/tjZvvveKfR4" style="color: white;">YouTube Data Exporter</a></p> 
+<p>Rush Hour was only partially crawled by the <i>YouTube Crawl Survey Dataset 2009-2010</i>, only the upload timestamp was crawled.</p>
+<p>Video stats on 23 December 2017. Source: <a href="https://web.archive.org/web/20171223225242/https://www.youtube.com/watch?v=tjZvvveKfR4&gl=US&hl=en" style="color: white;"><i>Delinquent Road Hazards - Rush Hour</i> on YouTube, 23 December 2017</a></p> 
 <table style="color:white;">
  <tr style="color:white;">
   <th>Likes</th>
-  <th>Comments</th>
+  <th>Dislikes</th>
  </tr>
  <tr>
-  <td>985</td>
-  <td>410</td>
+  <td>4,034</td>
+  <td>1,904</td>
  </tr>
 </table>
+<h2>Snapshots</h2>
+<p><a href="youtube_tjZvvveKfR4_CC-MAIN-2017-39_20170925124807.html" style="color: white;">25 September 2017, Common Crawl (CC 2017-39)</a></p>
+<p><a href="https://web.archive.org/web/20171223225242/https://www.youtube.com/watch?v=tjZvvveKfR4&gl=US&hl=en" style="color: white;">23 December 2017, Wayback Machine</a></p>
 <h2>Views</h2>
 <p>View counts for this video over time, collected from various sources</p>
 <table id="viewHistory" style="color:white;">
@@ -109,7 +145,7 @@ table, th, td {
  <tr>
   <td>2017-12-23 22:52:42</td>
   <td>7,634,753</td>
-  <td><a href="https://web.archive.org/web/20260522072658/https://export.communitrics.com/vidiq/video/tjZvvveKfR4" style="color: white;">YouTube Data Exporter</a></td>
+  <td><a href="https://web.archive.org/web/20171223225242/https://www.youtube.com/watch?v=tjZvvveKfR4&gl=US&hl=en" style="color: white;"><i>Delinquent Road Hazards - Rush Hour</i> on YouTube, 23 December 2017</a></td>
  </tr>
 </table>
 <h2 style="color:white;">View Count History</h2>
