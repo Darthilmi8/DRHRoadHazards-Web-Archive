@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DRHRoadHazards Archive - YOUStatAnalyzer Views</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  html, body {
+    background-color: black !important;
+    color: white !important;
+    min-height: 100%;
+}
+  a { color:#fff; }
+  button, input, select {
+    color:white; background:#222; border:1px solid white;
+    padding:6px 9px; font:inherit;
+  }
+  button { cursor:pointer; }
+  button:hover { background:#444; }
+  .panel { border:1px solid #777; padding:12px; margin:12px 0; max-width:900px; }
+  .controls { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .muted { color:#bbb; }
+  #dateTableWrap { max-height:520px; overflow:auto; max-width:950px; }
+  table { border-collapse:collapse; color:white; }
+  th, td { border:1px solid white; padding:5px 9px; text-align:left; }
+  th { position:sticky; top:0; background:#222; }
+  tr.selected { background:#333; }
+  tr:hover { background:#292929; }
+  #dateTable button { padding:2px 6px; }
+  code { color:#ddd; overflow-wrap:anywhere; }
+  .value { font-size:1.35em; font-weight:bold; }
+</style>
+</head>
+<body style="background-color:black; color:white;">
+<h1>DRHRoadHazards</h1>
+<h2><i>Delinquent Road Hazards - Sounding Engines</i></h2>
+<h3>hFwbnqn0M08</h3>
+<h3><a href="index.html">Back to index</a></h3>
+
+<h2>YOUStatAnalyzer view history</h2>
+<p>Daily and cumulative view statistics from YOUStatAnalyzer: 1M videos, read autumn 2014 (Zeni et al.).</p>
+
+<div class="panel">
+  <p id="loadStatus">Loading <code>hFwbnqn0M08_youstat.json</code> from this page's folder...</p>
+  <p class="muted">If automatic loading fails (for example, when opening this page directly from your computer), choose the JSON file below.</p>
+  <input type="file" id="jsonFile" accept=".json,application/json">
+</div>
+
+<div id="viewer" hidden>
+  <div class="panel">
+    <div class="controls">
+      <label for="dateSearch">Find date (UTC):</label>
+      <input type="date" id="dateSearch">
+      <button id="goDate" type="button">Go to date</button>
+    </div>
+    <p class="muted">You can also select a date from the list below.</p>
+    <div class="controls">
+      <label for="dateSelect">Select date:</label>
+      <select id="dateSelect"></select>
+      <label for="metricSelect">Show:</label>
+      <select id="metricSelect">
+        <option value="both">Cumulative and daily views</option>
+        <option value="cumulative">Cumulative views only</option>
+        <option value="daily">Daily views only</option>
+      </select>
+      <button id="previousDate" type="button">Previous day</button>
+      <button id="nextDate" type="button">Next day</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3 id="selectedDateHeading">Selected date</h3>
+    <p>UTC timestamp (milliseconds): <code id="timestampMs"></code></p>
+    <p>UTC timestamp (ISO 8601): <code id="timestampIso"></code></p>
+    <p id="cumulativeResult">Cumulative views: <span class="value" id="cumulativeValue"></span></p>
+    <p id="dailyResult">Daily views: <span class="value" id="dailyValue"></span></p>
+    <p class="muted" id="recordIndex"></p>
+  </div>
+
+  <h3>Complete date list</h3>
+  <p class="muted">Select a row to display that date's statistics. The table follows the date order in the dataset.</p>
+  <div id="dateTableWrap">
+    <table id="dateTable">
+      <thead><tr>
+        <th>Date (UTC)</th><th>Unix timestamp (ms)</th><th class="cumColumn">Cumulative views</th><th class="dailyColumn">Daily views</th>
+      </tr></thead>
+      <tbody id="dateRows"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  const DATA_FILE = "hFwbnqn0M08_youstat.json";
+  let dates = [], timestamps = [], cumulative = [], daily = [], selectedIndex = 0;
+
+  const $ = id => document.getElementById(id);
+  const numberFormat = new Intl.NumberFormat("en-US");
+
+  function setStatus(message) { $("loadStatus").textContent = message; }
+
+  function extractRecord(parsed) {
+    // Accept either one video object or an array of video objects.
+    let record = Array.isArray(parsed) ? parsed.find(x => x && x._id === "hFwbnqn0M08") : parsed;
+    if (!record && Array.isArray(parsed) && parsed.length === 1) record = parsed[0];
+    if (!record || !record.day || !record.views) {
+      throw new Error("The JSON does not look like the expected YOUStatAnalyzer video record.");
+    }
+    const ts = record.day.data;
+    const cum = record.views.cumulative && record.views.cumulative.data;
+    const day = record.views.daily && record.views.daily.data;
+    if (!Array.isArray(ts) || !Array.isArray(cum) || !Array.isArray(day)) {
+      throw new Error("The JSON is missing day.data, views.cumulative.data, or views.daily.data.");
+    }
+    if (ts.length !== cum.length || ts.length !== day.length) {
+      throw new Error("Array length mismatch: timestamps=" + ts.length +
+        ", cumulative=" + cum.length + ", daily=" + day.length +
+        ". The page has stopped to avoid pairing the wrong dates and values.");
+    }
+    timestamps = ts;
+    cumulative = cum;
+    daily = day;
+    dates = ts.map(t => new Date(Number(t)).toISOString().slice(0, 10));
+    return record;
+  }
+
+  function render() {
+    $("viewer").hidden = false;
+    const select = $("dateSelect");
+    select.innerHTML = "";
+    dates.forEach((date, i) => {
+      const option = document.createElement("option");
+      option.value = String(i);
+      option.textContent = date;
+      select.appendChild(option);
+    });
+
+    const rows = $("dateRows");
+    rows.innerHTML = "";
+    dates.forEach((date, i) => {
+      const tr = document.createElement("tr");
+      tr.dataset.index = String(i);
+      const values = [
+        date,
+        String(timestamps[i]),
+        numberFormat.format(cumulative[i]),
+        numberFormat.format(daily[i])
+      ];
+      values.forEach((value, col) => {
+        const td = document.createElement("td");
+        if (col === 2) td.className = "cumColumn";
+        if (col === 3) td.className = "dailyColumn";
+        td.textContent = value;
+        tr.appendChild(td);
+      });
+      tr.addEventListener("click", () => selectIndex(i));
+      rows.appendChild(tr);
+    });
+    $("dateSearch").min = dates[0];
+    $("dateSearch").max = dates[dates.length - 1];
+    $("dateSearch").value = dates[0];
+    selectIndex(0);
+    updateMetricVisibility();
+    setStatus("Loaded " + dates.length.toLocaleString() + " daily records from " +
+      dates[0] + " through " + dates[dates.length - 1] + " (UTC).");
+  }
+
+  function selectIndex(i) {
+    selectedIndex = Math.max(0, Math.min(dates.length - 1, i));
+    $("dateSelect").value = String(selectedIndex);
+    $("dateSearch").value = dates[selectedIndex];
+    $("selectedDateHeading").textContent = dates[selectedIndex] + " (UTC)";
+    $("timestampMs").textContent = String(timestamps[selectedIndex]);
+    $("timestampIso").textContent = new Date(Number(timestamps[selectedIndex])).toISOString();
+    $("cumulativeValue").textContent = numberFormat.format(cumulative[selectedIndex]);
+    $("dailyValue").textContent = numberFormat.format(daily[selectedIndex]);
+    $("recordIndex").textContent = "Array index: " + selectedIndex + " (zero-based)";
+    document.querySelectorAll("#dateRows tr").forEach((tr, index) => {
+      tr.classList.toggle("selected", index === selectedIndex);
+    });
+    const row = $("dateRows").children[selectedIndex];
+    if (row) row.scrollIntoView({ block:"nearest" });
+  }
+
+  function updateMetricVisibility() {
+    const mode = $("metricSelect").value;
+    $("cumulativeResult").hidden = mode === "daily";
+    $("dailyResult").hidden = mode === "cumulative";
+    document.querySelectorAll(".cumColumn").forEach(el => el.hidden = mode === "daily");
+    document.querySelectorAll(".dailyColumn").forEach(el => el.hidden = mode === "cumulative");
+  }
+
+  function loadText(text) {
+    try {
+      const parsed = JSON.parse(text);
+      extractRecord(parsed);
+      render();
+    } catch (error) {
+      $("viewer").hidden = true;
+      setStatus("Could not load the data: " + error.message);
+    }
+  }
+
+  $("dateSelect").addEventListener("change", e => selectIndex(Number(e.target.value)));
+  $("metricSelect").addEventListener("change", updateMetricVisibility);
+  $("previousDate").addEventListener("click", () => selectIndex(selectedIndex - 1));
+  $("nextDate").addEventListener("click", () => selectIndex(selectedIndex + 1));
+  $("goDate").addEventListener("click", () => {
+    const i = dates.indexOf($("dateSearch").value);
+    if (i === -1) { setStatus("That date is not in this dataset's date range."); return; }
+    selectIndex(i);
+  });
+  $("dateSearch").addEventListener("keydown", e => {
+    if (e.key === "Enter") $("goDate").click();
+  });
+  $("jsonFile").addEventListener("change", async e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    loadText(await file.text());
+  });
+
+  // Automatic loading works on a web server (such as GitHub Pages).
+  fetch(DATA_FILE)
+    .then(response => {
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      return response.text();
+    })
+    .then(loadText)
+    .catch(() => setStatus("Automatic loading was blocked or the JSON file was not found. Use the file picker above to load " + DATA_FILE + "."));
+})();
+</script>
+
+<p style="font-size:90%;">Created by Darthilmi</p>
+<a style="font-size:90%;" href="http://dsc.gg/drhroadhazards">DRHRoadHazards Archival Project on Discord</a>
+</body>
+</html>
