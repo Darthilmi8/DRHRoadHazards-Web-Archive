@@ -14,12 +14,59 @@ table, th, td {
 </style>
 <link rel="stylesheet" href="style.css">
 <body style = "background-color:black;">
-<title>DRHRoadHazards Archive - OjjDA1c29qE</title>
+<title>Delinquent Road Hazards - Bass is Kicking - DRHRoadHazards Archive</title>
 <h1>DRHRoadHazards</h1>
 <h2><i>Delinquent Road Hazards - Bass is Kicking</i></h2>
 <h3>OjjDA1c29qE</h3>
 <h3><a href="index.html" style="color: white;">Back to index</a></h3>
-<img src="Delinquent Road Hazards - Bass is Kicking-OjjDA1c29qE.jpg" width="560" height="315" alt="Thumbnail" class="outlined">
+<div style="margin-bottom:8px;">
+  <button id="showVideo" type="button" aria-pressed="true" style="color:white; background:#333; border:1px solid white; padding:5px 12px; cursor:pointer;">Video</button>
+  <button id="showThumbnail" type="button" aria-pressed="false" style="color:white; background:black; border:1px solid white; padding:5px 12px; cursor:pointer;">Thumbnail</button>
+</div>
+<img id="videoThumbnail" src="Delinquent Road Hazards - Bass is Kicking-OjjDA1c29qE.jpg" width="560" height="315" alt="Thumbnail" class="outlined" style="display:none;">
+<br>
+  <video
+    id="archiveVideo"
+    width="640"
+    height="360"
+    controls
+    preload="metadata"
+    style="background:#000;"
+  >
+    <source
+      src="https://archive.org/download/drhroadhazards/Videos/Delinquent%20Road%20Hazards%20-%20Bass%20is%20Kicking-OjjDA1c29qE.mp4"
+      type="video/mp4">
+  </video>
+<script>
+  (function () {
+    var video = document.getElementById("archiveVideo");
+    var thumbnail = document.getElementById("videoThumbnail");
+    var videoButton = document.getElementById("showVideo");
+    var thumbnailButton = document.getElementById("showThumbnail");
+
+    function showVideo() {
+      video.style.display = "block";
+      thumbnail.style.display = "none";
+      videoButton.setAttribute("aria-pressed", "true");
+      thumbnailButton.setAttribute("aria-pressed", "false");
+      videoButton.style.background = "#333";
+      thumbnailButton.style.background = "black";
+    }
+
+    function showThumbnail() {
+      video.style.display = "none";
+      thumbnail.style.display = "inline";
+      thumbnailButton.setAttribute("aria-pressed", "true");
+      videoButton.setAttribute("aria-pressed", "false");
+      thumbnailButton.style.background = "#333";
+      videoButton.style.background = "black";
+      video.pause();
+    }
+
+    videoButton.addEventListener("click", showVideo);
+    thumbnailButton.addEventListener("click", showThumbnail);
+  })();
+</script>
 <p>Title: <i>Delinquent Road Hazards - Bass is Kicking</i></p>
 <p>ID: OjjDA1c29qE</p>
 <p>Upload date: Sun Apr 25 2010 18:26:30 GMT</p>
@@ -29,6 +76,20 @@ table, th, td {
 <p><i>Delinquent road hazards from movie cars with song bass is kicking by dj splash</i></p>
 <br>
 <p><i>bass</i></p>
+<h2>Snapshots</h2>
+<a href="https://web.archive.org/web/20120104170550/http://www.youtube.com:80/watch?NR=1&v=OjjDA1c29qE" style="color: white;">Watch page, 4 January 2012, Wayback Machine</a>
+<br>
+<a href="https://web.archive.org/web/20120215050406/http://www.youtube.com/watch?v=OjjDA1c29qE&gl=US&hl=en" style="color: white;">Watch page, 15 February 2012, Wayback Machine</a>
+<br>
+<a href="youtube_OjjDA1c29qE_CC-MAIN-2012_20120306061354.html" style="color: white;">Watch page, 6 March 2012, Common Crawl (CC-MAIN-2012)</a>
+<br>
+<a href="youtube_all_comments_v_OjjDA1c29qE_CC-MAIN-2012_20120310171201.html" style="color: white;">Comments page, 10 March 2012, Common Crawl (CC-MAIN-2012)</a>
+<br>
+<a href="https://web.archive.org/web/20130605033516/http://www.youtube.com/watch?v=OjjDA1c29qE" style="color: white;">Watch page, 3 October 2013, Wayback Machine</a>
+<br>
+<a href="https://web.archive.org/web/20130605033516/http://www.youtube.com/watch?v=OjjDA1c29qE" style="color: white;">Watch page, 5 June 2013, Wayback Machine</a>
+<br>
+<a href="https://web.archive.org/web/20130906071918/http://www.youtube.com/watch?v=OjjDA1c29qE&feature=youtu.be" style="color: white;">Watch page, 6 September 2013, Wayback Machine</a>
 <h2>Reception</h2>
 <p>Video reception, based on the <i>YouTube Crawl Survey Dataset 2009-2010</i>, crawl time range: 1 Aug 2009 - 15 Nov 2010</p>
 <table style="color:white;">
