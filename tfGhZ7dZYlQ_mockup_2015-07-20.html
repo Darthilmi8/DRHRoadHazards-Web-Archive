@@ -11,12 +11,6 @@
 <link rel="stylesheet" type="text/css" href="https://web-static.archive.org/_static/css/iconochive.css?v=3PDvdIFv" />
 <link rel="stylesheet" type="text/css" href="https://web-static.archive.org/_static/css/video-js.css?v=cx7Dxc0l" />
 <!-- Start Wayback Rewrite JS Include -->
-<script type="text/javascript" src="https://web-static.archive.org/_static/js/jwplayer/jwplayer.js?v=hiYhl5rb" charset="utf-8"></script>
-<script type="text/javascript" src="https://web-static.archive.org/_static/js/videojs/videojs.min.js?v=PILOY3BM" charset="utf-8"></script>
-<script type="text/javascript" src="https://web-static.archive.org/_static/js/bundle-video.js?v=lDHtt3H8" charset="utf-8"></script>
-<script type="text/javascript">
-_wmVideos_.init({ prefix:"/web", flvPlayerSwf:"https://web-static.archive.org/_static/swf/flvplayer.swf?v=bMDQpcLc", ruffleScript:"https://web-static.archive.org/_static/ruffle/0.7.1/ruffle.js" });
-</script>
 <style id="wm-inject-css">
 tp-yt-iron-overlay-backdrop { display: none !important; }
 ytd-consent-bump-v2-lightbox { display: none !important; }
@@ -1318,7 +1312,18 @@ ytcsi.setSpan('st', 150);yt.setConfig({'CSI_SERVICE_NAME': "youtube",'TIMING_ACT
   });
   yt.setConfig('THUMB_DELAY_LOAD_BUFFER', 0);
 if (window.ytcsi) {window.ytcsi.tick("jl", null, '');}</script>
-<!-- Smart JS Insertion --></body></html><!--
+<!-- Smart JS Insertion --><style>
+#action-panel-details:not(.yt-uix-expander-collapsed) #watch-description-clip{height:auto!important;max-height:none!important}
+</style>
+<script>
+window.addEventListener('click',function(e){
+  var btn=e.target.closest&&e.target.closest('#action-panel-details .yt-uix-expander-head');
+  if(!btn)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  document.getElementById('action-panel-details').classList.toggle('yt-uix-expander-collapsed');
+},true);
+</script>
+</body></html><!--
      FILE ARCHIVED ON 04:57:18 Mar 24, 2015 AND RETRIEVED FROM THE
      INTERNET ARCHIVE ON 16:39:51 Dec 14, 2026.
      JAVASCRIPT APPENDED BY WAYBACK MACHINE, COPYRIGHT INTERNET ARCHIVE.
